@@ -141,7 +141,7 @@ int main(void) {
   while (1) {
     while (cycles != 0) {
       refreshScreen();
-      display_time();
+      display_time(workMin, breakMin);
       processKeypress();
     }
   }
