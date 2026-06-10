@@ -128,22 +128,14 @@ void init() {
 }
 
 int main(void) {
-  int cycles = 0;
-  while (cycles < 1) {
-    cycles = get_cycles();
-  }
-  int workMin = get_work_minutes(cycles);
-  int breakMin = get_break_minutes(cycles);
+  int workMin = get_work_minutes();
+  int breakMin = get_break_minutes();
   enableRawMode();
   printf("\033]0;Pomme\007");
   fflush(stdout);
   init();
-  while (1) {
-    while (cycles != 0) {
-      refreshScreen();
-      display_time(workMin, breakMin);
-      processKeypress();
-    }
-  }
+  refreshScreen();
+  display_time(workMin, breakMin);
+  processKeypress();
   return 0;
 }
