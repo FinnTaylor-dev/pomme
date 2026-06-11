@@ -1,12 +1,15 @@
 /*** includes ***/
 #include "pomodoro.h"
 #include <errno.h>
+#include <fcntl.h>
+#include <signal.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
 #include <termios.h>
+#include <time.h>
 #include <unistd.h>
 
 /*** defines ***/
@@ -21,22 +24,20 @@
 #define ANSI_COLOR_RESET "\x1b[0m"
 
 struct termios orig_termios;
+struct timespec remaining;
+volatile sig_atomic_t paused = 0;
+struct screenConfig E;
 
 void die(const char *s) {
   perror(s);
   exit(1);
 }
 
-struct screenConfig {
-  struct termios orig_termios;
-  int screenrows;
-  int screencols;
-};
-struct screenConfig E;
-
 void disableRawMode() {
   if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &E.orig_termios) == -1)
     die("tcsetattr");
+
+  system("echo -e \e[?25h"); // enables the cursor again
 }
 
 void enableRawMode() {
@@ -47,14 +48,21 @@ void enableRawMode() {
   raw.c_lflag &= ~(ECHO | ICANON);
   if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw) == -1)
     die("tcsetattr");
+
+  int flags = fcntl(STDIN_FILENO, F_GETFL, 0);
+  fcntl(STDIN_FILENO, F_SETFL, flags | O_NONBLOCK);
+  system("echo -e \e[?25l"); // disables cursor
 }
 
 char readKey() {
   int nread;
   char c;
   while ((nread = read(STDIN_FILENO, &c, 1)) != 1) {
-    if (nread == -1 && errno != EAGAIN)
+    if (nread == -1 && errno != EAGAIN) {
       die("read");
+    }
+    return '\0'; // will return null when no character is pressed so it doesnt
+                 // break the loop
   }
   return c;
 }
@@ -105,18 +113,26 @@ void drawTitle(void) {
 }
 
 void refreshScreen(void) {
-
+  // clear screen move cursor to top left
   write(STDOUT_FILENO, "\x1b[2J", 4);
   write(STDOUT_FILENO, "\x1b[H", 3);
   drawTitle();
 }
 
+void sendNotification() {
+  system("terminal-notifier - title 'Work Complete' -message 'You can take "
+         "your break.'");
+}
+
+void toggle_pause() { paused ^= 1; }
+
 /*** input ***/
 void processKeypress() {
   char c = readKey();
-
   if (c == 'q') {
     exit(0);
+  } else if (c == 'p') {
+    paused ^= 1;
   }
 }
 
@@ -125,17 +141,52 @@ void processKeypress() {
 void init() {
   if (getWindowSize(&E.screenrows, &E.screencols) == -1)
     die("getWindowSize");
+
+  // signal handler
+  struct sigaction sa;
+  sa.sa_handler = toggle_pause;
+  sigemptyset(&sa.sa_mask);
+  sa.sa_flags = 0;
+  if (sigaction(SIGUSR2, &sa, NULL) == -1) {
+    die("sigaction");
+  }
 }
 
 int main(void) {
   int workMin = get_work_minutes();
   int breakMin = get_break_minutes();
+  int time = workMin * 60;
+  int working = 1; // 1 = work 0 = break
+  int last_paused = 0;
   enableRawMode();
   printf("\033]0;Pomme\007");
   fflush(stdout);
   init();
   refreshScreen();
-  display_time(workMin, breakMin);
-  processKeypress();
+  while (1) {
+    if (!paused || last_paused != paused) {
+      display_time(time, working, paused);
+      last_paused = paused;
+    }
+
+    processKeypress();
+
+    if (time != 0) {
+      if (!paused) {
+        time -= 1;
+        struct timespec sleep_time = {.tv_sec = 1, .tv_nsec = 0};
+        nanosleep(&sleep_time, NULL);
+      }
+    } else {
+      sendNotification();
+      if (working) {
+        time = breakMin * 60;
+        working = 0;
+      } else {
+        time = workMin * 60;
+        working = 1;
+      }
+    }
+  }
   return 0;
 }

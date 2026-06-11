@@ -1,5 +1,6 @@
 #include "pomodoro.h"
 #include <stdio.h>
+#include <unistd.h>
 
 // colours
 #define ANSI_COLOR_RED "\x1b[31m"
@@ -18,13 +19,23 @@ int get_cycles() {
 }
 int get_break_minutes() { return 5; }
 
-void display_time(int w, int b) {
+void display_time(int seconds, int working, int paused) {
+  int mins = seconds / 60;
+  int secs = seconds % 60;
+  char *mode = working ? "Work" : "Break";
+  char *status = paused ? "◼" : "▶";
 
-  printf("\n");
-  printf(ANSI_COLOR_GREEN "Work minutes:" ANSI_COLOR_RED "%d" ANSI_COLOR_RESET
-                          "\n",
-         w);
-  printf(ANSI_COLOR_GREEN "Break minutes:" ANSI_COLOR_RED "%d" ANSI_COLOR_RESET
-                          "\n",
-         b);
+  char time_str[50];
+  snprintf(time_str, sizeof(time_str), "%s: %02d:%02d %s", mode, mins, secs,
+           status);
+
+  int padding = (E.screencols - strlen(time_str)) / 2;
+  if (padding < 0)
+    padding = 0;
+
+  char cursor_pos[20];
+  snprintf(cursor_pos, sizeof(cursor_pos), "\x1b[10;%dH", padding + 1);
+  write(STDOUT_FILENO, cursor_pos, strlen(cursor_pos));
+  write(STDOUT_FILENO, "\x1b[2K", 4);
+  write(STDOUT_FILENO, time_str, strlen(time_str));
 }

@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -Werror -std=c11 -Iinclude
+CFLAGS = -Wall -Wextra -Werror -std=c99 -Iinclude
 
 SRC = src/main.c src/pomodoro.c
 OBJ = $(SRC:src/%.c=build/%.o)
