@@ -27,6 +27,7 @@ struct termios orig_termios;
 struct timespec remaining;
 volatile sig_atomic_t paused = 0;
 struct screenConfig E;
+int sessions = 0;
 
 void die(const char *s) {
   perror(s);
@@ -120,19 +121,22 @@ void refreshScreen(void) {
 }
 
 void sendNotification() {
-  system("terminal-notifier - title 'Work Complete' -message 'You can take "
+  system("terminal-notifier -title 'Work Complete' -message 'You can take "
          "your break.'");
 }
 
 void toggle_pause() { paused ^= 1; }
 
 /*** input ***/
-void processKeypress() {
+void processKeypress(int time) {
   char c = readKey();
   if (c == 'q') {
+    printf("You completed %d sessions!\n", sessions);
     exit(0);
   } else if (c == 'p') {
     paused ^= 1;
+  } else if (c == 'n') {
+    time -= 10;
   }
 }
 
@@ -169,7 +173,7 @@ int main(void) {
       last_paused = paused;
     }
 
-    processKeypress();
+    processKeypress(time);
 
     if (time != 0) {
       if (!paused) {
@@ -180,6 +184,7 @@ int main(void) {
     } else {
       sendNotification();
       if (working) {
+        sessions += 1;
         time = breakMin * 60;
         working = 0;
       } else {
