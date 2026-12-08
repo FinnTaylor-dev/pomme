@@ -1,5 +1,6 @@
 #include "pomodoro.h"
 #include <stdio.h>
+#include <string.h>
 #include <unistd.h>
 
 // colours
@@ -26,7 +27,7 @@ void display_time(int seconds, int working, int paused) {
   char *status = paused ? "◼" : "▶";
 
   char time_str[50];
-  snprintf(time_str, sizeof(time_str), "%s: %02d:%02d %s", mode, mins, secs,
+  snprintf(time_str, sizeof(time_str), "%s: %02d:%02d %s \n", mode, mins, secs,
            status);
 
   int padding = (E.screencols - strlen(time_str)) / 2;

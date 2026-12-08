@@ -38,13 +38,14 @@ void disableRawMode() {
   if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &E.orig_termios) == -1)
     die("tcsetattr");
 
-  system("echo -e \e[?25h"); // enables the cursor again
+  write(STDOUT_FILENO, "\x1b[?25h", 6); // show cursor
 }
 
 void enableRawMode() {
   if (tcgetattr(STDIN_FILENO, &E.orig_termios) == -1)
     die("tcgetattr");
   atexit(disableRawMode);
+  write(STDOUT_FILENO, "\x1b[2J", 4);
   struct termios raw = E.orig_termios;
   raw.c_lflag &= ~(ECHO | ICANON);
   if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw) == -1)
@@ -52,7 +53,7 @@ void enableRawMode() {
 
   int flags = fcntl(STDIN_FILENO, F_GETFL, 0);
   fcntl(STDIN_FILENO, F_SETFL, flags | O_NONBLOCK);
-  system("echo -e \e[?25l"); // disables cursor
+  write(STDOUT_FILENO, "\x1b[?25l", 6); // hide cursor
 }
 
 char readKey() {
