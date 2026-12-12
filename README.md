@@ -34,7 +34,7 @@ Install it for notifications.
 
 ## 📄 License
 
-This project is licensed under the MIT License. See [LICENSE](/license.txt)for details.
+This project is licensed under the MIT License. See [LICENSE](/license.txt) for details.
 
 ---
 Made with ❤️ by [Finn Taylor](https://github.com/FinnTaylor-dev)
