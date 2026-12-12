@@ -157,9 +157,58 @@ void init() {
   }
 }
 
-int main(void) {
-  int workMin = get_work_minutes();
-  int breakMin = get_break_minutes();
+static int parse_int(const char *text, int *value) {
+  char *end;
+  errno = 0;
+  long parsed = strtol(text, &end, 10);
+
+  if (text == end || *end != '\0' || errno == ERANGE || parsed <= 0 ||
+      parsed > 2147483647) {
+    return -1;
+  }
+  *value = (int)parsed;
+  return 0;
+}
+
+int main(int argc, char **argv) {
+  int workMin = DEFAULT_WORK_MINUTES;
+  int breakMin = DEFAULT_BREAK_MINUTES;
+  int cycles = DEFAULT_REPEATS;
+
+  int option;
+  while ((option = getopt(argc, argv, "w:b:r:")) != -1) {
+    int *setting = NULL;
+
+    switch (option) {
+    case 'w':
+      setting = &workMin;
+      break;
+    case 'b':
+      setting = &breakMin;
+      break;
+    case 'r':
+      setting = &cycles;
+      break;
+    default:
+      fprintf(stderr,
+              "Usage: %s [-w work_minutes] [-b break_minutes] "
+              "[-r repeats]\n",
+              argv[0]);
+      return 1;
+    }
+    if (parse_int(optarg, setting) != 0) {
+      fprintf(stderr, "Option -%c requires a positive whole number.\n", option);
+      return 1;
+    }
+  }
+  if (optind != argc) {
+    fprintf(stderr,
+            "Usage: %s [-w work_minutes] [-b break_minutes] "
+            "[-r repeats]\n",
+            argv[0]);
+    return 1;
+  }
+
   if (workMin <= 0 || breakMin <= 0) {
     fprintf(stderr, "Please ensure times are bigger than 0.\n");
     return -1;
@@ -167,8 +216,6 @@ int main(void) {
   int time = workMin * 60;
   int working = 1; // 1 = work 0 = break
   int last_paused = 0;
-  int cycles =
-      get_cycles(); // one cycle is 3 work break cycles followed by a big break
   if (cycles <= 0) {
     fprintf(stderr, "Please enter a whole number bigger than 0.\n");
     return -1;

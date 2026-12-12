@@ -4,6 +4,11 @@
 #include <unistd.h>
 #include <string.h>
 
+// default values for timer
+#define DEFAULT_WORK_MINUTES 25
+#define DEFAULT_BREAK_MINUTES 5
+#define DEFAULT_REPEATS 4
+
 struct screenConfig {
     struct termios orig_termios;
     int screenrows;
