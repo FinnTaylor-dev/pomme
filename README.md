@@ -1,4 +1,4 @@
-# Pomme 
+# Pomme 🍎
 
 > A minimal C program for managing your pomodoro sessions in the terminal.
 
@@ -17,7 +17,7 @@ make clean - removes the build folder.
 
 ## 📄 License
 
-This project is licensed under the [MIT](/license.txt) License.
+This project is licensed under the MIT License. See [LICENSE](/license.txt)for details.
 
 ---
 Made with ❤️ by [Finn Taylor](https://github.com/FinnTaylor-dev)

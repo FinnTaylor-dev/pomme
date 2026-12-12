@@ -15,7 +15,7 @@ extern struct screenConfig E;
 int get_work_minutes();
 int get_break_minutes();
 int get_cycles();
-void display_time();
+void display_time(int seconds, int working, int paused);
 
 
 #endif

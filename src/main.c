@@ -129,15 +129,15 @@ void sendNotification() {
 void toggle_pause() { paused ^= 1; }
 
 /*** input ***/
-void processKeypress(int time) {
+void processKeypress(int *time) {
   char c = readKey();
   if (c == 'q') {
     printf("You completed %d sessions!\n", sessions);
     exit(0);
   } else if (c == 'p') {
     paused ^= 1;
-  } else if (c == 'n') {
-    time -= 10;
+  } else if (c == 'n') { // ends the current session
+    *time = 0;
   }
 }
 
@@ -160,21 +160,31 @@ void init() {
 int main(void) {
   int workMin = get_work_minutes();
   int breakMin = get_break_minutes();
+  if (workMin <= 0 || breakMin <= 0) {
+    fprintf(stderr, "Please ensure times are bigger than 0.\n");
+    return -1;
+  }
   int time = workMin * 60;
   int working = 1; // 1 = work 0 = break
   int last_paused = 0;
+  int cycles =
+      get_cycles(); // one cycle is 3 work break cycles followed by a big break
+  if (cycles <= 0) {
+    fprintf(stderr, "Please enter a whole number bigger than 0.\n");
+    return -1;
+  }
   enableRawMode();
   printf("\033]0;Pomme\007");
   fflush(stdout);
   init();
   refreshScreen();
-  while (1) {
+  while (cycles != 0) {
     if (!paused || last_paused != paused) {
       display_time(time, working, paused);
       last_paused = paused;
     }
 
-    processKeypress(time);
+    processKeypress(&time);
 
     if (time != 0) {
       if (!paused) {
@@ -186,6 +196,10 @@ int main(void) {
       sendNotification();
       if (working) {
         sessions += 1;
+        cycles -= 1;
+        if (cycles == 0) {
+          break;
+        }
         time = breakMin * 60;
         working = 0;
       } else {
@@ -194,5 +208,6 @@ int main(void) {
       }
     }
   }
+  printf("You completed %d sessions!\n", sessions);
   return 0;
 }

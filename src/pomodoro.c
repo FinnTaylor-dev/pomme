@@ -10,14 +10,18 @@
 #define ANSI_COLOR_GREEN "\x1b[32m"
 #define ANSI_COLOR_RESET "\x1b[0m"
 
-int get_work_minutes() { return 1; }
+int get_work_minutes() { return 0; }
+
 int get_cycles() {
   int r;
-  printf("How many repeats:");
-  scanf("%d", &r);
-  printf("\n");
+  printf("How many repeats: ");
+  if (scanf("%d", &r) != 1) {
+    fprintf(stderr, "Please enter a whole number.\n");
+    return -1;
+  }
   return r;
 }
+
 int get_break_minutes() { return 5; }
 
 void display_time(int seconds, int working, int paused) {
