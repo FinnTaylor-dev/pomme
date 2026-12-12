@@ -3,7 +3,7 @@ CFLAGS = -Wall -Wextra -Werror -std=c99 -Iinclude
 
 SRC = src/main.c src/pomodoro.c
 OBJ = $(SRC:src/%.c=build/%.o)
-TARGET = build/pomodoro
+TARGET = build/pomme
 
 all: $(TARGET)
 

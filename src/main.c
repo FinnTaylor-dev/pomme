@@ -122,6 +122,9 @@ void refreshScreen(void) {
 }
 
 void sendNotification(int working) {
+  if (system("command -v terminal-notifier >/dev/null 2>&1") != 0) {
+    return;
+  }
   if (working) {
     system("terminal-notifier -title 'Work Complete' "
            "-message 'You can take your break.' "
