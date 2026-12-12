@@ -121,9 +121,16 @@ void refreshScreen(void) {
   drawTitle();
 }
 
-void sendNotification() {
-  system("terminal-notifier -title 'Work Complete' -message 'You can take "
-         "your break.'");
+void sendNotification(int working) {
+  if (working) {
+    system("terminal-notifier -title 'Work Complete' "
+           "-message 'You can take your break.' "
+           "-sound default");
+  } else {
+    system("terminal-notifier -title 'Break Complete' "
+           "-message 'Time to get back to work.' "
+           "-sound default");
+  }
 }
 
 void toggle_pause() { paused ^= 1; }
@@ -240,7 +247,7 @@ int main(int argc, char **argv) {
         nanosleep(&sleep_time, NULL);
       }
     } else {
-      sendNotification();
+      sendNotification(working);
       if (working) {
         sessions += 1;
         cycles -= 1;
